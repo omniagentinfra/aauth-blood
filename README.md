@@ -11,7 +11,7 @@ The SDK tracks these revisions; [`SPEC.md`](SPEC.md) pins each to a commit.
 - AAuth Protocol 1.0, draft 00
 - OpenID Signature Keys 1.0, draft 00
 
-The [Go reference SDK](https://github.com/aauth-dev/aauth-go) is the comparison point, and its wire-format test vectors are in [`vectors/go/`](vectors/go/). It implements the earlier draft -11; where the two disagree, this SDK follows 1.0 draft 00.
+The [Go reference SDK](https://github.com/aauth-dev/aauth-go) is the comparison point, and its wire-format test vectors are in [`vectors/go/`](vectors/go/). It implements the earlier IETF drafts of both specifications (protocol -11 and signature keys -09); where they disagree with the revisions above, this SDK follows the revisions above.
 
 ## Milestones
 
