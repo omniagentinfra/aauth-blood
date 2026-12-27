@@ -12,7 +12,7 @@ The `aauth` package exposes the two spec pins as `aauth.PROTOCOL_SPEC`, `aauth.P
 
 ## Where the Go SDK and 1.0 draft 00 disagree, this SDK follows 1.0 draft 00
 
-AAuth Protocol 1.0 draft 00 is draft -11 plus later edits, so some of the Go SDK's behavior and test vectors describe the older draft. The pull request that runs a vector file lists each vector it had to change, with the section of 1.0 draft 00 that requires the change.
+AAuth Protocol 1.0 draft 00 is draft -11 plus later edits, so some of the Go SDK's behavior and test vectors describe the older draft. The pull request that runs a vector file lists each vector whose expectation it changes, with the section of 1.0 draft 00 that requires the change.
 
 ## Test vectors
 
