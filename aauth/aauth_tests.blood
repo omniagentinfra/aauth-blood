@@ -1,0 +1,15 @@
+namespace aauth
+
+test "spec names follow the draft identifier form" {
+    assert PROTOCOL_SPEC.starts_with("aauth-protocol-1_0-")
+    assert SIGNATURE_KEYS_SPEC.starts_with("openid-signature-keys-1_0-")
+}
+
+test "spec commits are full 40-hex Git SHA-1 IDs" {
+    for commit in [PROTOCOL_SPEC_COMMIT, SIGNATURE_KEYS_SPEC_COMMIT] {
+        assert commit.len() == 40
+        for c in commit.chars() {
+            assert (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')
+        }
+    }
+}

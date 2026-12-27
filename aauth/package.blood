@@ -1,0 +1,6 @@
+Package {
+    name: "aauth"
+    version: "0.0.0"
+    caps: []
+    deps: [Dep { name: "jwt", source: .Blood }]
+}
