@@ -1,6 +1,6 @@
 namespace aauth
 
-test "spec names follow the draft identifier form" {
+test "spec names are drafts of version 1.0" {
     assert PROTOCOL_SPEC.starts_with("aauth-protocol-1_0-")
     assert SIGNATURE_KEYS_SPEC.starts_with("openid-signature-keys-1_0-")
 }

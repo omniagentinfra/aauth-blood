@@ -13,8 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      # The same script prepares Amp orbs: Clang 16+ with lld, and Blood 0.0.24
-      # through its checksum-verifying installer.
+      # The same script prepares Amp orbs.
       - name: Install Clang and Blood 0.0.24
         run: |
           .agents/setup

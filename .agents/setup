@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb for this repository: Clang 16+ with lld, and the pinned
-# Blood toolchain on PATH. Safe to run again; a warm run downloads nothing.
+# Prepares an Amp orb. Safe to run again; a warm run downloads nothing.
 set -euo pipefail
 
 BLOOD_VERSION=0.0.24
