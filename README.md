@@ -30,7 +30,7 @@ blood pkg add github:omniagentinfra/aauth-blood@TAG --path aauth
 
 ## Develop
 
-Install Clang 16 or newer and Blood 0.0.24 (`.agents/setup` does both on Debian), then run the checks from the repository root:
+Install Clang 16 or newer and Blood 0.0.24 (`.agents/setup` does both on Debian 13 or Ubuntu 24.04), then run the checks from the repository root:
 
 ```sh
 blood check

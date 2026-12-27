@@ -8,7 +8,7 @@ This SDK implements fixed revisions of the AAuth specifications. The pins move o
 | OpenID Signature Keys 1.0 | draft 00 (`openid-signature-keys-1_0.md`) | [`openid/signature-keys@e3d423f2514c4cb02efdcdc589d844afbc643623`](https://github.com/openid/signature-keys/blob/e3d423f2514c4cb02efdcdc589d844afbc643623/openid-signature-keys-1_0.md) |
 | Go reference SDK, for comparison only | implements AAuth draft -11 | [`aauth-dev/aauth-go@ae3796e3d77803aae5b542fb89aa96288d9c5190`](https://github.com/aauth-dev/aauth-go/tree/ae3796e3d77803aae5b542fb89aa96288d9c5190) |
 
-The `aauth` package exposes the two spec pins as `aauth.PROTOCOL_SPEC`, `aauth.PROTOCOL_SPEC_COMMIT`, `aauth.SIGNATURE_KEYS_SPEC` and `aauth.SIGNATURE_KEYS_SPEC_COMMIT`; keep them in step with this table.
+The `aauth` package exposes the two spec pins as `aauth.PROTOCOL_SPEC`, `aauth.PROTOCOL_SPEC_COMMIT`, `aauth.SIGNATURE_KEYS_SPEC` and `aauth.SIGNATURE_KEYS_SPEC_COMMIT`; a test in `aauth/aauth_tests.blood` fails when the commits drift from this table.
 
 ## Where the Go SDK and 1.0 draft 00 disagree, this SDK follows 1.0 draft 00
 
