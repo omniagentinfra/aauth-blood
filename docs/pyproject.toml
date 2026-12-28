@@ -1,0 +1,10 @@
+# Build dependencies of the documentation site. uv.lock pins every package
+# to an exact version and hash; run the build as AGENTS.md describes.
+[project]
+name = "aauth-blood-docs"
+version = "0"
+requires-python = "==3.13.*"
+dependencies = ["mkdocs-material==9.8.3"]
+
+[tool.uv]
+package = false

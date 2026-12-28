@@ -7,3 +7,5 @@
 *.o
 *.obj
 .amp/portals/*
+/site/
+docs/.venv/
