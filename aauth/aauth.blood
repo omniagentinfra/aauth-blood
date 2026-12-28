@@ -1,0 +1,13 @@
+namespace aauth
+
+/// The AAuth protocol specification this SDK implements.
+pub const PROTOCOL_SPEC: str = "aauth-protocol-1_0-00"
+
+/// The `openid/aauth-protocol` commit the protocol specification is pinned to.
+pub const PROTOCOL_SPEC_COMMIT: str = "9a92f1672c500a0a64d45fa68e8995b9fac314a7"
+
+/// The OpenID Signature Keys specification this SDK implements.
+pub const SIGNATURE_KEYS_SPEC: str = "openid-signature-keys-1_0-00"
+
+/// The `openid/signature-keys` commit the Signature Keys specification is pinned to.
+pub const SIGNATURE_KEYS_SPEC_COMMIT: str = "e3d423f2514c4cb02efdcdc589d844afbc643623"

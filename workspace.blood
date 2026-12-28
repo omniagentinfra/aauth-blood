@@ -1,0 +1,4 @@
+Workspace {
+    members: ["aauth"]
+    toolchain: "0.0.24"
+}

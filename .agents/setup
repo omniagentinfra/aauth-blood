@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb. Safe to run again; a warm run downloads nothing.
+set -euo pipefail
+
+BLOOD_VERSION=0.0.24
+tmp=""
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+step() { printf '\n==> %s\n' "$*"; }
+timed() {
+  local start=$SECONDS
+  "$@"
+  printf '    (%ss)\n' "$((SECONDS - start))"
+}
+
+clang_ok() {
+  command -v clang >/dev/null 2>&1 && command -v ld.lld >/dev/null 2>&1 || return 1
+  local major
+  major="$(clang -dumpversion | cut -d. -f1)"
+  [ "$major" -ge 16 ]
+}
+
+install_clang() {
+  if clang_ok; then
+    echo "    clang $(clang -dumpversion) and ld.lld already installed"
+    return
+  fi
+  sudo apt-get update -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq clang lld
+  clang_ok || { echo "clang 16 or newer is required; got $(clang -dumpversion)" >&2; exit 1; }
+}
+
+install_blood() {
+  # Check the shim too: a toolchain installed with --no-default leaves it missing.
+  if [ -x "$HOME/.blood/toolchains/v$BLOOD_VERSION/blood" ] && [ -x "$HOME/.blood/bin/blood" ]; then
+    echo "    blood $BLOOD_VERSION already installed"
+  else
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsSL --compressed -o "$tmp/install.sh" \
+      "https://raw.githubusercontent.com/anomalyco/blood/v$BLOOD_VERSION/tools/install/install.sh"
+    # The installer verifies the archive against the release's SHA256SUMS.txt.
+    sh "$tmp/install.sh" --version "$BLOOD_VERSION"
+  fi
+}
+
+put_blood_on_path() {
+  # ~/.local/bin is on PATH in orbs, so a symlink there reaches every later
+  # shell and service. CI adds ~/.blood/bin to PATH itself.
+  mkdir -p "$HOME/.local/bin"
+  ln -sfn "$HOME/.blood/bin/blood" "$HOME/.local/bin/blood"
+  export PATH="$HOME/.blood/bin:$PATH"
+}
+
+fetch_packages() {
+  cd "$repo_root"
+  blood pkg fetch
+}
+
+step "Clang and lld";          timed install_clang
+step "Blood $BLOOD_VERSION";   timed install_blood
+step "Blood on PATH";          timed put_blood_on_path
+step "Blood packages";         timed fetch_packages
+step "Done: $(blood --version)"

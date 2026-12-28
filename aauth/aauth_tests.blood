@@ -1,0 +1,27 @@
+namespace aauth
+
+test "spec names are the pinned drafts" {
+    assert PROTOCOL_SPEC == "aauth-protocol-1_0-00"
+    assert SIGNATURE_KEYS_SPEC == "openid-signature-keys-1_0-00"
+}
+
+/// `blood test` runs in the directory it was started from: the repository root or `aauth/`.
+priv fn read_spec_md() -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let path = if std.sys.Fs.exists("SPEC.md")? { "SPEC.md" } else { "../SPEC.md" }
+    std.sys.Fs.read_text(path)?
+}
+
+test "spec commits match the pins in SPEC.md" {
+    provide { std.sys.SystemFs } {
+        let read: Option<str> = try read_spec_md()
+        let .Some(spec) = read else {
+            assert false
+            return
+        }
+        assert spec.contains("openid/aauth-protocol@$PROTOCOL_SPEC_COMMIT")
+        assert spec.contains("openid/signature-keys@$SIGNATURE_KEYS_SPEC_COMMIT")
+    }
+    for commit in [PROTOCOL_SPEC_COMMIT, SIGNATURE_KEYS_SPEC_COMMIT] {
+        assert commit.len() == 40
+    }
+}

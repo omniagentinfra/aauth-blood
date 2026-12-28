@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Vendored copies must stay byte-identical to upstream.
+vectors/go/** -text
+.agents/skills/blood/** -text
