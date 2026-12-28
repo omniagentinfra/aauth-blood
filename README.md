@@ -1,6 +1,6 @@
 # aauth-blood
 
-AAuth reference SDK for the [Blood](https://github.com/anomalyco/blood) language. AAuth lets AI agents sign their HTTP requests with their own keys and get authorization from a person's server. This SDK aims to cover every AAuth role: agent, resource, agent provider, person server and access server.
+AAuth reference SDK for the [Blood](https://github.com/anomalyco/blood) language, documented at <https://omniagentinfra.github.io/aauth-blood/>. AAuth lets AI agents sign their HTTP requests with their own keys and get authorization from a person's server. This SDK aims to cover every AAuth role: agent, resource, agent provider, person server and access server.
 
 > **Pre-alpha, not for production.** Blood is pre-alpha, and this SDK signs and verifies with Blood's cryptography and TLS, which [Blood's own README](https://github.com/anomalyco/blood) calls unaudited. Use it to learn and to test interoperability, not to protect anything real.
 
@@ -36,6 +36,12 @@ Install Clang 16 or newer and Blood 0.0.24 (`.agents/setup` does both on Debian 
 blood check
 blood lint
 blood test
+```
+
+The documentation site is built with MkDocs Material from `docs/` and `mkdocs.yml`. To check it, install [uv](https://docs.astral.sh/uv/) and run the strict build, which uses the exact versions in `docs/uv.lock`:
+
+```sh
+uv run --project docs --locked mkdocs build --strict
 ```
 
 ## License
