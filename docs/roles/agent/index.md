@@ -8,12 +8,12 @@ An agent is an HTTP client that acts for a person. It holds a signing key and an
 
 ## What an agent does
 
-- It signs every request and presents one token in the `Signature-Key` header under the `jwt` scheme. It presents its agent token to a person server, an agent provider, or a resource that decides on agent identity. It presents a person token or an auth token where a resource needs the person's identity or an authorization (Protocol §11.3.2, §11.3.3).
+- It signs every request and presents one token in the `Signature-Key` header under the `jwt` scheme. It presents its agent token to a person server, an agent provider, or a resource that decides on agent identity or runs its own authorization. It presents a person token or an auth token where a resource needs the person's identity or an authorization (Protocol §11.3.2, §11.3.3).
 - It satisfies the requirements a resource raises: it presents its agent token, sends the person to an interaction URL, gets a person token, or carries a resource token to its person server for an auth token (Protocol §6, §11.6).
 - It checks a resource token before carrying it to its person server (Protocol §6.7.3), and checks that an auth token names the right resource and its own key (Protocol §9.4.4).
 - It polls deferred responses until they resolve (Protocol §11.8).
-- It refreshes an agent token, person token or auth token when fewer than five minutes remain before it expires, starting with the agent token, so no token lapses in the middle of a task (Protocol §7.9).
-- When it has a person server, its agent token carries the `ps` claim, and it can work under a mission and use the person server's interaction, permission and audit endpoints (Protocol §4.5, §7.6 to §7.8, §8).
+- It should refresh an agent token, person token or auth token when fewer than five minutes remain before it expires, starting with the agent token, so no token lapses in the middle of a task (Protocol §7.9).
+- When it has a person server, its agent token carries the `ps` claim, and it can use the person server's interaction and permission endpoints. Under a mission, it can also use the audit endpoint (Protocol §4.5, §7.6 to §7.8, §8).
 - It can run sub-agents and obtain their tokens from its person server on their behalf (Protocol §10.2).
 
 The [protocol overview](../../how-aauth-works.md) shows how these steps fit the five resource access modes.

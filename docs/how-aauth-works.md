@@ -14,7 +14,7 @@ This page follows the two specifications the SDK implements, at the commits in [
 | [Person server](roles/person-server/index.md) | Represents the person: issues person tokens and auth tokens, asks the person for consent, and runs missions. | `/.well-known/aauth-person.json` |
 | [Access server](roles/access-server/index.md) | Evaluates a resource's policy and issues auth tokens on the resource's behalf. | `/.well-known/aauth-access.json` |
 
-An HTTPS URL identifies each server role. It holds only the scheme and host, in lowercase, with no port, path or trailing slash (Protocol §11.1.1). It publishes a metadata document at its well-known path, and the document's `issuer` must equal the URL it was fetched from, minus the well-known path (Protocol §11.2). These are roles, not deployments: one server can fill several, such as a person server that is also an access server (Protocol §4.3).
+An HTTPS URL identifies each server role. It holds only the scheme and host, in lowercase, with no port, path or trailing slash (Protocol §11.1.1). The agent provider, person server and access server publish a metadata document at their well-known paths, and a resource may publish one. A document's `issuer` must equal the URL it was fetched from, minus the well-known path (Protocol §11.2). These are roles, not deployments: one server can fill several, such as a person server that is also an access server (Protocol §4.3).
 
 ## Every request is signed
 
@@ -29,7 +29,7 @@ The agent provider's key-refresh ceremony also uses the `jkt-jwt` scheme, and no
 
 Every party must support `Ed25519` and should support `ES256`. A key's algorithm comes from the `alg` member of its JWK, which must name the algorithm fully. AAuth forbids the polymorphic `EdDSA` identifier, `none` and symmetric algorithms (Protocol §11.3.1, Signature Keys §3.4).
 
-A server verifies in seven steps, and any failure gets `401` with a `Signature-Error` header naming the error (Protocol §11.3.4, Signature Keys §5). The signature's `created` time must fall within the server's validity window, which defaults to 60 seconds.
+A server verifies in seven steps, and AAuth answers any failure with `401` (Protocol §11.3.4). The response carries a `Signature-Error` header naming the error (Signature Keys §5). The signature's `created` time must fall within the server's validity window, which defaults to 60 seconds.
 
 ## No token is a bearer credential
 
@@ -38,12 +38,12 @@ AAuth has four kinds of JWT and one opaque token. Each JWT binds to the agent's 
 | Token | `typ` | Issued by | Used for | Lifetime |
 | --- | --- | --- | --- | --- |
 | Agent token | `aa-agent+jwt` | agent provider | names the agent (Protocol §5.3) | should not exceed 24 hours |
-| Person token | `aa-person+jwt` | person server | names the person to one resource and grants nothing (Protocol §7.1.1) | at most 1 hour |
+| Person token | `aa-person+jwt` | person server | names the person to one resource and carries no authorization from the person server (Protocol §7.1.1) | at most 1 hour |
 | Resource token | `aa-resource+jwt` | resource | describes the access the agent asks its person server for (Protocol §6.7) | should not exceed 5 minutes |
 | Auth token | `aa-auth+jwt` | person server or access server | grants access to one resource (Protocol §9.4) | at most 1 hour |
 | Session token | none | resource | carries the resource's own authorization state (Protocol §6.3) | not set by AAuth |
 
-The agent, person and auth tokens bind to the agent's key through `cnf.jwk`. The resource token binds through `agent_jkt`, the RFC 7638 thumbprint of that key. All four JWTs share the claims `iss`, `dwk`, `jti`, `iat` and `exp`. A verifier finds the issuer's keys through the metadata at `{iss}/.well-known/{dwk}` and checks `typ` before anything else, because `typ` is the only thing that tells a person token from an auth token (Protocol §11.5).
+The agent, person and auth tokens bind to the agent's key through `cnf.jwk`. The resource token binds through `agent_jkt`, the RFC 7638 thumbprint of that key. All four JWTs share the claims `iss`, `dwk`, `jti`, `iat` and `exp`. A verifier finds the issuer's keys through the metadata at `{iss}/.well-known/{dwk}` and checks `typ` before anything else (Protocol §11.5). Only `typ` tells a person token from an auth token that a person server issued (Protocol §7.1.4).
 
 The session token is opaque to the agent. A resource returns it in the `AAuth-Access` response header, and the agent sends it back in `Authorization: AAuth`, which the request's signature covers. The resource must wrap the session token so that it means nothing without the agent's signature. The resource refreshes it by sending a new one on any response.
 
@@ -58,9 +58,9 @@ A resource answers a request it cannot serve yet with an `AAuth-Requirement` hea
 | `person-token` | `401` | gets a person token from its person server (Protocol §6.4) |
 | `auth-token` | `401` or `202` | takes the enclosed resource token to its person server for an auth token (Protocol §6.5) |
 
-Any server can also answer `202` with `approval` or `clarification`, and an access server can ask a person server for `claims`. An agent that does not recognize a requirement reports it as an error.
+A resource, person server or access server can answer `202` with `interaction`, `approval` or `clarification`, and an access server can ask a person server for `claims`. An agent that does not recognize a requirement reports it as an error.
 
-A `202 Accepted` response is a deferred response: it carries a `Location` URL that the agent polls with signed `GET` requests until the result arrives. The agent states how long it will wait for an answer with `Prefer: wait` (Protocol §11.8). A `402 Payment Required` response carries the same header when the resource also needs payment.
+A `202 Accepted` response with a `Location` URL is a deferred response: the agent polls that URL with signed `GET` requests until the result arrives. A `202` without `Location` is the final response. The agent states how long it will wait for an answer with `Prefer: wait` (Protocol §11.8). A resource may also send `402 Payment Required` with an `AAuth-Requirement` header when it needs payment as well (Protocol §6.5).
 
 ## Five resource access modes
 
@@ -76,9 +76,9 @@ The five modes differ in what the resource learns and which party established it
 
 **Agent identity.** The agent signs with its agent token, and the resource decides on who the agent is. This mode replaces API keys (Protocol §4.2.1).
 
-**Resource-managed.** The resource runs its own login, consent or existing OAuth flow, answering with `202` and `requirement=interaction`. When the person finishes, the resource returns a session token in `AAuth-Access` (Protocol §4.2.2).
+**Resource-managed.** The resource runs its own login, consent or existing OAuth flow, answering with `202` and `requirement=interaction`. When the person finishes, the resource may return a session token in `AAuth-Access` (Protocol §4.2.2).
 
-**Person identity.** The agent asks its person server for a person token for this resource and signs with it in place of the agent token. The resource learns which person the agent acts for, and the person server takes no part in later calls (Protocol §4.2.3).
+**Person identity.** The agent asks its person server for a person token for this resource and signs with it in place of the agent token. The resource learns which person the agent acts for and decides whether that identity is enough to serve the request. The person server takes no part in later calls (Protocol §4.2.3, §7.1.1).
 
 **PS authorization.** The resource has no access server. Once it has verified a person token, it issues a resource token whose `aud` is the person server. The agent sends that resource token, with the token it presented, to its person server, which returns an auth token. The resource applies its own policy to the auth token's claims (Protocol §4.2.4).
 
@@ -88,9 +88,9 @@ The agent's identifier reaches the resource only in the first two modes. In the 
 
 ## Missions govern an agent's work
 
-A mission is a Markdown description of what the agent intends to do. The agent proposes it at its person server, and the person approves it. Missions are optional. Under a mission, the agent names the mission's hash, `mission_s256`, when it gets a person token, and the hash flows from there into the resource token and the auth token. The person server then judges every token request against the mission and the log of what the agent has done (Protocol §4.5, §8).
+A mission is a Markdown description of what the agent intends to do. The agent proposes it at its person server, and the person server approves it. Missions are optional. Under a mission, the agent names the mission's hash, `mission_s256`, when it gets a person token, and the hash flows from there into the resource token and the auth token. The person server then judges every token request against the mission and the log of what the agent has done. That reaches the resource only in the three modes where the agent presents a person token (Protocol §4.5, §8).
 
-A person server can also offer a permission endpoint, which the agent asks before an action no resource governs, and an audit endpoint, which records what the agent did (Protocol §7.7, §7.8).
+A person server can also offer a permission endpoint, which the agent asks before an action no resource governs, and an audit endpoint, where the agent reports an action it took. Audit works only under a mission (Protocol §7.7, §7.8).
 
 ## Agents can delegate
 

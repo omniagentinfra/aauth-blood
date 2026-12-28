@@ -15,4 +15,4 @@ An agent provider is the server that gives an agent its identity. It assigns the
 - It revokes an agent token at the agent's person server, which is the only party that receives agent token revocations (Protocol §11.12).
 - It publishes metadata at `/.well-known/aauth-agent.json`, whose `jwks_uri` holds the keys that agent tokens verify against (Protocol §11.2.1).
 
-A self-hosted agent is its own agent provider, and a resource that calls downstream resources as an agent must be its own agent provider (Protocol §4.3).
+A self-hosted agent is its own agent provider, and a resource that calls downstream resources as an agent must be its own agent provider (Protocol §5.1).
